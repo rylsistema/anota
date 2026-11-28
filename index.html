@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anota — tarefas do dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F4F6F9;--card:#fff;--ink:#17202B;--mute:#6B7686;--line:#E3E8EF;--amber:#F2B008;--amber-bg:#FFF6DB;--green:#1E9E6A;--green-bg:#E3F6EE;--red:#E5484D;--red-bg:#FDECEC;--accent:#2F5BEA;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F141B;--card:#18202A;--ink:#EEF2F7;--mute:#93A0B1;--line:#26313E;--amber-bg:#2D2506;--green-bg:#0E2B21;--red-bg:#341517;--accent:#7C9BFF}}
+:root[data-theme="dark"]{--bg:#0F141B;--card:#18202A;--ink:#EEF2F7;--mute:#93A0B1;--line:#26313E;--amber-bg:#2D2506;--green-bg:#0E2B21;--red-bg:#341517;--accent:#7C9BFF;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+h1,.big{font-family:"Bricolage Grotesque",Figtree,sans-serif}
+header{display:flex;align-items:center;gap:18px;margin:8px 0 18px}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 22px "Bricolage Grotesque",sans-serif}
+.head h1{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.head p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}
+.p-pend{background:var(--amber-bg);color:#9A6C00}.p-done{background:var(--green-bg);color:var(--green)}.p-late{background:var(--red-bg);color:var(--red)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .p-pend{color:var(--amber)}}
+:root[data-theme="dark"] .p-pend{color:var(--amber)}
+.add{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 6px 24px rgba(23,32,43,.06)}
+.add:focus-within{border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center}
+.add input[type=text]{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:10px 8px;outline:0}
+.add input::placeholder{color:var(--mute)}
+.ib{width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:var(--mute);font-size:19px;cursor:pointer;flex:none}
+.ib:hover,.ib.on{background:var(--bg);color:var(--ink)}
+.ib.rec{background:var(--red-bg);color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn{border:0;background:var(--accent);color:#fff;font:600 16px Figtree,sans-serif;padding:0 18px;height:42px;border-radius:12px;cursor:pointer}
+:root[data-theme="dark"] .btn{color:#0F141B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0F141B}}
+.opts{display:none;gap:8px;padding:6px 8px 4px;flex-wrap:wrap}
+.opts.show{display:flex}
+.opts input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.hint{color:var(--mute);font-size:13px;margin:8px 4px 0}
+.tabs{display:flex;gap:4px;margin:22px 0 12px;background:var(--line);padding:4px;border-radius:14px}
+.tab{flex:1;border:0;background:transparent;color:var(--mute);font:600 15px Figtree,sans-serif;padding:9px 6px;border-radius:10px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tab i{font-style:normal;font-size:12px;margin-left:4px;color:var(--mute)}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--red-bg);color:var(--red);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px;font-weight:600}
+.banner button{border:0;background:var(--red);color:#fff;border-radius:9px;padding:6px 12px;font:600 14px Figtree,sans-serif;cursor:pointer}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:14px;padding:12px 12px 12px 14px}
+li.late{border-left-color:var(--red)}
+li.done{border-left-color:var(--green);background:transparent}
+li.done .t{text-decoration:line-through;color:var(--mute)}
+.chk{width:28px;height:28px;border-radius:9px;border:2.5px solid var(--amber);background:var(--amber-bg);cursor:pointer;flex:none;display:grid;place-items:center;color:transparent;font-size:16px;font-weight:700;padding:0}
+li.late .chk{border-color:var(--red);background:var(--red-bg)}
+li.done .chk{background:var(--green);border-color:var(--green);color:#fff;animation:pop .25s ease}
+@keyframes pop{50%{transform:scale(1.2)}}
+.body{flex:1;min-width:0}
+.t{word-break:break-word}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:13px;color:var(--mute)}
+.meta .late{color:var(--red);font-weight:600}
+.act{display:flex;gap:6px;margin-top:8px}
+.act button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 10px;font:600 13px Figtree,sans-serif;cursor:pointer}
+.del{border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:8px;flex:none}
+.del:hover{background:var(--red-bg);color:var(--red)}
+.empty{text-align:center;color:var(--mute);padding:36px 12px;font-size:15px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.foot button{border:0;background:transparent;color:var(--accent);font:600 13px Figtree,sans-serif;cursor:pointer;padding:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;max-width:90vw;transition:transform .3s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:12px}
+.lbox h1{margin:0;font-size:30px;letter-spacing:-.02em}
+.lbox p{margin:0;color:var(--mute);font-size:15px}
+.lbox input{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;outline:0}
+.lbox input:focus{border-color:var(--accent)}
+.lbox .btn{height:46px}
+</style>
+</head>
+<body>
+<main class="login" id="login" hidden><div class="lbox"><h1>Anota</h1><p>Entre com seu e-mail. Você recebe um link de acesso, sem precisar de senha.</p><input type="email" id="em" placeholder="seu@email.com" autocomplete="email" aria-label="E-mail"><button class="btn" id="send">Enviar link de acesso</button><p id="msg" role="status"></p></div></main>
+<div class="wrap" id="app" hidden>
+  <header>
+    <div class="ring"><svg width="92" height="92" viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="38"/><circle class="fg" id="fg" cx="46" cy="46" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><b id="pct">0%</b></div>
+    <div class="head">
+      <h1 id="title">Hoje</h1>
+      <p id="sub"></p>
+      <div class="stats"><span class="pill p-pend" id="sPend"></span><span class="pill p-done" id="sDone"></span><span class="pill p-late" id="sLate" hidden></span></div>
+    </div>
+  </header>
+
+  <div class="add">
+    <div class="row">
+      <input type="text" id="txt" placeholder="O que precisa ser feito?" autocomplete="off" aria-label="Nova tarefa">
+      <button class="ib" id="mic" title="Falar a tarefa" aria-label="Falar a tarefa">🎤</button>
+      <button class="ib" id="cal" title="Data e hora (opcional)" aria-label="Data e hora">📅</button>
+      <button class="btn" id="addBtn">Adicionar</button>
+    </div>
+    <div class="opts" id="opts">
+      <input type="date" id="d" aria-label="Data"><input type="time" id="h" aria-label="Hora">
+    </div>
+  </div>
+  <p class="hint">Dica: escreva “editar contrato do João amanhã 14h” e a data é preenchida sozinha.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="hoje">Hoje<i id="nHoje"></i></button>
+    <button class="tab" role="tab" data-v="prox">Próximas<i id="nProx"></i></button>
+    <button class="tab" role="tab" data-v="atr">Atrasadas<i id="nAtr"></i></button>
+  </div>
+  <div id="banner"></div>
+  <ul id="list"></ul>
+  <div class="foot"><span id="notifState"></span><button id="notifBtn">Ativar avisos</button></div>
+  <div class="foot"><span id="who"></span><button id="out">Sair</button></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+var SUPABASE_URL="https://jvfyjtbhpeeydsfybkel.supabase.co",SUPABASE_KEY="sb_publishable_t3gkt_YvjyqWrc15HotoXg_TYVNhXwZ";
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),tasks=[],view="hoje",uidNow=null;
+function fromDb(r){return{id:r.id,text:r.title,due:r.due,time:r.due_time?r.due_time.slice(0,5):"",done:r.done,notified:r.notified}}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function today(){return iso(new Date())}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fmtDate(s){var d=new Date(s+"T12:00:00");if(s===today())return"Hoje";if(s===addDays(1))return"Amanhã";if(s===addDays(-1))return"Ontem";return d.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"})}
+
+
+var wd=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+function parse(raw){
+  var t=raw,due="",time="",m,l=" "+raw.toLowerCase()+" ";
+  m=t.match(/\s(?:às|as|a)?\s*(\d{1,2})\s*(?:h|:)\s*(\d{2})?\s*(?:h|min)?\b/i);
+  if(m&&+m[1]<24){time=(m[1].length<2?"0":"")+m[1]+":"+(m[2]||"00");t=t.replace(m[0]," ")}
+  if(/depois de amanh[ãa]/.test(l)){due=addDays(2);t=t.replace(/depois de amanh[ãa]/i," ")}
+  else if(/amanh[ãa]/.test(l)){due=addDays(1);t=t.replace(/amanh[ãa]/i," ")}
+  else if(/\bhoje\b/.test(l)){due=today();t=t.replace(/\bhoje\b/i," ")}
+  else{
+    var n=l.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    for(var i=0;i<7;i++){var k=wd[i].normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+      var re=new RegExp("\\b"+k+"(-feira)?\\b");
+      if(re.test(n)){var diff=(i-new Date().getDay()+7)%7||7;due=addDays(diff);
+        t=t.replace(new RegExp(wd[i]+"(-feira)?","i")," ");
+        t=t.replace(new RegExp(k+"(-feira)?","i")," ");break}}
+  }
+  t=t.replace(/\s+(para|na|no|em|às|as)\s*$/i," ").replace(/\s{2,}/g," ").trim();
+  return{text:t||raw.trim(),due:due,time:time};
+}
+
+var $=function(id){return document.getElementById(id)};
+function render(){
+  var td=today(),hoje=tasks.filter(function(x){return x.due===td}),
+  prox=tasks.filter(function(x){return x.due>td}),
+  atr=tasks.filter(function(x){return x.due<td&&!x.done});
+  var dn=hoje.filter(function(x){return x.done}).length,tot=hoje.length,pend=tot-dn;
+  var pc=tot?Math.round(dn/tot*100):0;
+  $("pct").textContent=pc+"%";
+  $("fg").style.strokeDashoffset=238.8*(1-pc/100);
+  var d=new Date();
+  $("title").textContent=tot&&!pend?"Dia concluído 🎉":"Hoje";
+  $("sub").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+" · "+dn+" de "+tot+" feitas";
+  $("sPend").textContent=pend+" pendente"+(pend===1?"":"s");
+  $("sDone").textContent=dn+" concluída"+(dn===1?"":"s");
+  $("sLate").hidden=!atr.length;$("sLate").textContent=atr.length+" atrasada"+(atr.length===1?"":"s");
+  $("nHoje").textContent=pend||"";$("nProx").textContent=prox.length||"";$("nAtr").textContent=atr.length||"";
+  document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.v===view)});
+  var list=view==="hoje"?hoje:view==="prox"?prox:atr;
+  list=list.slice().sort(function(a,b){return (a.done-b.done)||((a.due+(a.time||"99"))<(b.due+(b.time||"99"))?-1:1)});
+  $("banner").innerHTML=(view==="hoje"&&atr.length)?'<div class="banner"><span>'+atr.length+' tarefa'+(atr.length>1?"s":"")+' de dias anteriores</span><button data-go="atr">Ver</button></div>':"";
+  var h="";
+  list.forEach(function(x){
+    var late=x.due<td&&!x.done;
+    h+='<li class="'+(x.done?"done":late?"late":"")+'"><button class="chk" data-c="'+x.id+'" aria-label="Concluir">✓</button><div class="body"><div class="t">'+esc(x.text)+'</div>';
+    var meta=[];if(x.due!==td||late)meta.push('<span class="'+(late?"late":"")+'">'+fmtDate(x.due)+'</span>');if(x.time)meta.push("🔔 "+x.time);
+    if(meta.length)h+='<div class="meta">'+meta.join("")+'</div>';
+    if(late)h+='<div class="act"><button data-m="'+x.id+'|0">Fazer hoje</button><button data-m="'+x.id+'|1">Amanhã</button></div>';
+    h+='</div><button class="del" data-x="'+x.id+'" aria-label="Apagar">×</button></li>';
+  });
+  if(!list.length)h='<li style="display:block;border:1px dashed var(--line);background:transparent" class="empty">'+(view==="hoje"?"Nada para hoje. Anote a próxima tarefa acima.":view==="prox"?"Nenhuma tarefa agendada. Use 📅 ou escreva “amanhã”.":"Tudo em dia. Nenhuma tarefa atrasada.")+'</li>';
+  $("list").innerHTML=h;
+}
+
+function add(){
+  var raw=$("txt").value.trim();if(!raw)return;
+  var p=parse(raw);
+  var due=$("d").value||p.due||today(),time=$("h").value||p.time;
+  insertTask(p.text,due,time);$("txt").value="";$("d").value="";$("h").value="";$("opts").classList.remove("show");$("cal").classList.remove("on");
+  view=due>today()?"prox":"hoje";render();
+  if(due>today())toast("Agendada para "+fmtDate(due).toLowerCase()+(time?" às "+time:""));
+  $("txt").focus();
+}
+function insertTask(text,due,time){
+  var t={id:uid(),text:text,due:due,time:time,done:false,notified:false};tasks.push(t);
+  sb.from("tasks").insert({title:text,due:due,due_time:time||null}).select().single().then(function(r){
+    if(r.error){tasks=tasks.filter(function(x){return x!==t});render();toast("Não foi possível salvar. Verifique a conexão.");return}
+    t.id=r.data.id});
+}
+$("addBtn").onclick=add;
+$("txt").addEventListener("keydown",function(e){if(e.key==="Enter")add()});
+$("cal").onclick=function(){$("opts").classList.toggle("show");this.classList.toggle("on")};
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});
+$("list").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var q=null;
+  if(b.dataset.c){var t=tasks.find(function(x){return x.id===b.dataset.c});t.done=!t.done;if(t.done&&t.due<today()){t.due=today()}q=sb.from("tasks").update({done:t.done,due:t.due}).eq("id",t.id)}
+  else if(b.dataset.x){var id=b.dataset.x;tasks=tasks.filter(function(x){return x.id!==id});q=sb.from("tasks").delete().eq("id",id)}
+  else if(b.dataset.m){var a=b.dataset.m.split("|"),t2=tasks.find(function(x){return x.id===a[0]});t2.due=addDays(+a[1]);t2.notified=false;q=sb.from("tasks").update({due:t2.due,notified:false}).eq("id",t2.id)}
+  render();
+  if(q)q.then(function(r){if(r.error)toast("Não foi possível sincronizar. Atualize a página.")});
+};
+$("banner").onclick=function(e){if(e.target.dataset.go){view=e.target.dataset.go;render()}};
+
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},3500)}
+
+/* voz */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("mic").hidden=true}else{
+  var rec=null,on=false;
+  $("mic").onclick=function(){
+    if(on){rec&&rec.stop();return}
+    rec=new SR();rec.lang="pt-BR";rec.interimResults=true;
+    rec.onstart=function(){on=true;$("mic").classList.add("rec")};
+    rec.onresult=function(e){var s="";for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$("txt").value=s};
+    rec.onerror=function(){toast("Não consegui usar o microfone. Verifique a permissão.")};
+    rec.onend=function(){on=false;$("mic").classList.remove("rec");if($("txt").value.trim())$("txt").focus()};
+    try{rec.start()}catch(e){}
+  };
+}
+
+/* avisos (enquanto o app estiver aberto) */
+function notifUI(){
+  var s=("Notification" in window)?Notification.permission:"unsupported";
+  $("notifState").textContent=s==="granted"?"Avisos ativados":"Receba avisos no horário das tarefas";
+  $("notifBtn").hidden=s==="granted"||s==="unsupported";
+}
+$("notifBtn").onclick=function(){if("Notification" in window)Notification.requestPermission().then(notifUI)};
+function check(){
+  var now=new Date(),td=iso(now),hm=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2),ch=false;
+  tasks.forEach(function(x){
+    if(!x.done&&!x.notified&&x.time&&(x.due<td||(x.due===td&&x.time<=hm))){
+      x.notified=true;ch=true;sb.from("tasks").update({notified:true}).eq("id",x.id).then(function(){});toast("🔔 "+x.text);
+      try{if("Notification" in window&&Notification.permission==="granted")new Notification("Tarefa pendente",{body:x.text})}catch(e){}
+    }
+  });
+  if(ch)render()
+}
+/* login e sincronização */
+function loadTasks(){return sb.from("tasks").select("*").order("due").then(function(r){
+  if(r.error){toast("Não foi possível carregar as tarefas.");return}
+  tasks=r.data.map(fromDb);render();check()})}
+function welcome(user){
+  if(tasks.length||(user.user_metadata&&user.user_metadata.welcomed))return;
+  sb.auth.updateUser({data:{welcomed:true}});
+  sb.from("tasks").insert([{title:"Toque no quadradinho para concluir esta tarefa",due:today()},{title:"Escreva “ligar para o cliente amanhã 14h” no campo acima",due:today()}]).then(loadTasks);
+}
+$("send").onclick=function(){
+  var em=$("em").value.trim();if(!em){$("msg").textContent="Digite seu e-mail.";return}
+  $("send").disabled=true;$("msg").textContent="Enviando…";
+  sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split("#")[0]}}).then(function(r){
+    $("send").disabled=false;
+    $("msg").textContent=r.error?"Não foi possível enviar o link. Confira o e-mail e tente de novo.":"Link enviado. Abra o e-mail neste aparelho e toque no link."});
+};
+$("em").addEventListener("keydown",function(e){if(e.key==="Enter")$("send").click()});
+$("out").onclick=function(){sb.auth.signOut()};
+sb.auth.onAuthStateChange(function(ev,session){
+  if(session&&session.user){
+    $("login").hidden=true;$("app").hidden=false;$("who").textContent=session.user.email;
+    if(uidNow!==session.user.id){uidNow=session.user.id;setTimeout(function(){loadTasks().then(function(){welcome(session.user)})},0)}
+  }else{uidNow=null;tasks=[];$("app").hidden=true;$("login").hidden=false}
+});
+notifUI();setInterval(check,20000);
+setInterval(function(){if(document.visibilityState==="visible")render()},60000);
+})();
+</script>
+</body>
+</html>
