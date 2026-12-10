@@ -269,7 +269,7 @@ $("send").onclick=function(){
   $("send").disabled=true;$("msg").textContent="Enviando…";
   sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href.split("#")[0]}}).then(function(r){
     $("send").disabled=false;
-    $("msg").textContent=r.error?"Não foi possível enviar o link. Confira o e-mail e tente de novo.":"Link enviado. Abra o e-mail neste aparelho e toque no link."});
+    $("msg").textContent=r.error?"Não foi possível enviar o link. Motivo técnico: "+r.error.message:"Link enviado. Abra o e-mail neste aparelho e toque no link."});
 };
 $("em").addEventListener("keydown",function(e){if(e.key==="Enter")$("send").click()});
 $("out").onclick=function(){sb.auth.signOut()};
