@@ -203,7 +203,7 @@ function add(){
 function insertTask(text,due,time){
   var t={id:uid(),text:text,due:due,time:time,done:false,notified:false};tasks.push(t);
   sb.from("tasks").insert({title:text,due:due,due_time:time||null}).select().single().then(function(r){
-    if(r.error){tasks=tasks.filter(function(x){return x!==t});render();toast("Não foi possível salvar. Verifique a conexão.");return}
+    if(r.error){tasks=tasks.filter(function(x){return x!==t});render();toast("Não foi possível salvar: "+r.error.message);return}
     t.id=r.data.id});
 }
 $("addBtn").onclick=add;
@@ -217,11 +217,11 @@ $("list").onclick=function(e){
   else if(b.dataset.x){var id=b.dataset.x;tasks=tasks.filter(function(x){return x.id!==id});q=sb.from("tasks").delete().eq("id",id)}
   else if(b.dataset.m){var a=b.dataset.m.split("|"),t2=tasks.find(function(x){return x.id===a[0]});t2.due=addDays(+a[1]);t2.notified=false;q=sb.from("tasks").update({due:t2.due,notified:false}).eq("id",t2.id)}
   render();
-  if(q)q.then(function(r){if(r.error)toast("Não foi possível sincronizar. Atualize a página.")});
+  if(q)q.then(function(r){if(r.error)toast("Não foi possível sincronizar: "+r.error.message)});
 };
 $("banner").onclick=function(e){if(e.target.dataset.go){view=e.target.dataset.go;render()}};
 
-var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},3500)}
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},9000)}
 
 /* voz */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -257,7 +257,7 @@ function check(){
 }
 /* login e sincronização */
 function loadTasks(){return sb.from("tasks").select("*").order("due").then(function(r){
-  if(r.error){toast("Não foi possível carregar as tarefas.");return}
+  if(r.error){toast("Não foi possível carregar: "+r.error.message);return}
   tasks=r.data.map(fromDb);render();check()})}
 function welcome(user){
   if(tasks.length||(user.user_metadata&&user.user_metadata.welcomed))return;
