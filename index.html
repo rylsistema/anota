@@ -85,11 +85,34 @@ li.done .chk{background:var(--green);border-color:var(--green);color:#fff;animat
 .lbox input{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;outline:0}
 .lbox input:focus{border-color:var(--accent)}
 .lbox .btn{height:46px}
+.wrap{position:relative}
+header{padding-right:46px}
+.menuwrap{position:absolute;top:8px;right:16px}
+.menuwrap>.ib{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+#menu{position:absolute;right:0;top:48px;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:5}
+#menu .who{padding:8px 12px;font-size:13px;color:var(--mute);word-break:break-all;border-bottom:1px solid var(--line);margin-bottom:4px}
+#menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:500 15px Figtree,sans-serif;padding:10px 12px;border-radius:9px;cursor:pointer}
+#menu button:hover{background:var(--bg)}
+#menu .danger{color:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(10,15,22,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.box{background:var(--card);border-radius:18px;padding:22px;max-width:420px;width:100%;display:grid;gap:12px;max-height:85vh;overflow:auto}
+.box h2{margin:0;font:700 21px "Bricolage Grotesque",sans-serif}
+.box p{margin:0;font-size:15px;color:var(--mute)}
+.box input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.box .row{justify-content:flex-end}
+.box .btn.red{background:var(--red);color:#fff}
+.box .btn.gray{background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
 <main class="login" id="login" hidden><div class="lbox"><h1>Anota</h1><p>Entre com seu e-mail. Você recebe um link de acesso, sem precisar de senha.</p><input type="email" id="em" placeholder="seu@email.com" autocomplete="email" aria-label="E-mail"><button class="btn" id="send">Enviar link de acesso</button><p id="msg" role="status"></p></div></main>
 <div class="wrap" id="app" hidden>
+  <div class="menuwrap"><button class="ib" id="mbtn" aria-label="Menu" aria-haspopup="true">☰</button>
+    <div id="menu" hidden><div class="who" id="who"></div>
+      <button id="mexp">Exportar meus dados (CSV)</button>
+      <button id="mpriv">Privacidade</button>
+      <button id="mout">Sair</button>
+      <button id="mdel" class="danger">Apagar minha conta</button></div></div>
   <header>
     <div class="ring"><svg width="92" height="92" viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="38"/><circle class="fg" id="fg" cx="46" cy="46" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><b id="pct">0%</b></div>
     <div class="head">
@@ -120,9 +143,9 @@ li.done .chk{background:var(--green);border-color:var(--green);color:#fff;animat
   <div id="banner"></div>
   <ul id="list"></ul>
   <div class="foot"><span id="notifState"></span><button id="notifBtn">Ativar avisos</button></div>
-  <div class="foot"><span id="who"></span><button id="out">Sair</button></div>
 </div>
 <div id="toast" role="status"></div>
+<div class="ov" id="modal" hidden><div class="box"><div id="mbody"></div><div class="row"><button class="btn gray" id="mclose">Fechar</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -272,13 +295,35 @@ $("send").onclick=function(){
     $("msg").textContent=r.error?"Não foi possível enviar o link. Motivo técnico: "+r.error.message:"Link enviado. Abra o e-mail neste aparelho e toque no link."});
 };
 $("em").addEventListener("keydown",function(e){if(e.key==="Enter")$("send").click()});
-$("out").onclick=function(){sb.auth.signOut()};
+$("mout").onclick=function(){$("menu").hidden=true;sb.auth.signOut()};
 sb.auth.onAuthStateChange(function(ev,session){
   if(session&&session.user){
     $("login").hidden=true;$("app").hidden=false;$("who").textContent=session.user.email;
     if(uidNow!==session.user.id){uidNow=session.user.id;setTimeout(function(){loadTasks().then(function(){welcome(session.user)})},0)}
   }else{uidNow=null;tasks=[];$("app").hidden=true;$("login").hidden=false}
 });
+/* menu */
+var mn=$("menu");
+$("mbtn").onclick=function(e){e.stopPropagation();mn.hidden=!mn.hidden};
+document.addEventListener("click",function(e){if(!mn.contains(e.target))mn.hidden=true});
+function modal(h){$("mbody").innerHTML=h;$("modal").hidden=false;mn.hidden=true}
+$("mclose").onclick=function(){$("modal").hidden=true};
+$("modal").onclick=function(e){if(e.target===this)this.hidden=true};
+$("mpriv").onclick=function(){modal("<h2>Privacidade, em poucas palavras</h2><p>Guardamos apenas o seu e-mail e as tarefas que você escreve.</p><p>Os dados ficam criptografados no servidor, e dentro do app só a sua conta os enxerga.</p><p>Quem administra o sistema tem acesso técnico ao banco de dados. Esse acesso é usado apenas para suporte, correção de falhas ou cumprimento de obrigação legal, e não para ler o conteúdo das suas tarefas.</p><p>Você pode exportar tudo ou apagar a conta, com todas as tarefas, a qualquer momento por este menu.</p>")};
+$("mexp").onclick=function(){mn.hidden=true;sb.from("tasks").select("*").order("due").then(function(r){
+  if(r.error){toast("Não foi possível exportar: "+r.error.message);return}
+  var rows=[["Tarefa","Data","Hora","Concluída"]].concat(r.data.map(function(x){return[x.title,x.due,x.due_time?x.due_time.slice(0,5):"",x.done?"sim":"não"]}));
+  var csv="\ufeff"+rows.map(function(l){return l.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="minhas-tarefas.csv";document.body.appendChild(a);a.click();a.remove();toast("Arquivo gerado.")})};
+$("mdel").onclick=function(){
+  modal('<h2>Apagar minha conta</h2><p>Isso apaga a sua conta e todas as suas tarefas, e não pode ser desfeito. Se quiser guardar uma cópia, exporte antes.</p><p>Para confirmar, digite APAGAR:</p><input id="conf" autocomplete="off" aria-label="Confirmação"><p id="dmsg" role="status"></p><div class="row"><button class="btn red" id="dgo">Apagar tudo</button></div>');
+  $("dgo").onclick=function(){
+    if($("conf").value.trim().toUpperCase()!=="APAGAR"){$("dmsg").textContent="Digite APAGAR para confirmar.";return}
+    $("dgo").disabled=true;$("dmsg").textContent="Apagando…";
+    sb.rpc("delete_my_account").then(function(r){
+      if(r.error){$("dgo").disabled=false;$("dmsg").textContent="Não foi possível apagar: "+r.error.message;return}
+      $("modal").hidden=true;sb.auth.signOut()})};
+};
 notifUI();setInterval(check,20000);
 setInterval(function(){if(document.visibilityState==="visible")render()},60000);
 })();
